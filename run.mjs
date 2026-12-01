@@ -82,10 +82,13 @@ const browser = await launch()
 const made = []
 /** Browsers a flow opened besides the two accounts' own (`t.fresh`): their requests and busy answers count too. */
 const extra = []
+// Every account, as soon as it exists: a run that breaks part-way still lists the error reports it caught (cc003e40).
+const accounts = []
 try {
   const peekSlot = await peekSlotVersion(result.versions.peek)
   const one = await account(browser, 1, { serve: options.serve, peekSlot })
   const two = await account(browser, 2, { serve: options.serve, peekSlot })
+  accounts.push(one, two)
   const t = {
     one,
     two,
@@ -166,12 +169,12 @@ try {
     result.requests.push({ n: me.n, http: me.stats.http, frames: me.stats.frames, pacedSeconds: Math.round((me.stats.pacedMs ?? 0) / 1000), ...(extra.includes(me) ? { fresh: true } : {}) })
     result.busy.push(...me.stats.busy.map((busy) => ({ n: me.n, ...busy })))
     result.stuck = [...(result.stuck ?? []), ...me.stats.stuck.map((what) => `Smoke Test ${me.n} ${what}`)]
-    result.reports = [...(result.reports ?? []), ...reportsOf(me, extra.includes(me))]
   }
 } catch (error) {
   console.error(`The run could not go on: ${error.stack ?? error}`)
   result.error = String(error.message ?? error)
 } finally {
+  result.reports = [...accounts, ...extra.filter((me) => !accounts.includes(me))].flatMap((me) => reportsOf(me, extra.includes(me)))
   await browser.close()
 }
 
