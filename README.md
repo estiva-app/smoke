@@ -17,6 +17,11 @@ It exits 0 when every step passed or is known, 1 when a step failed, and 2 when 
 failed, known or skipped, and hold a screenshot of each failed step. They also give the run's time and relay
 requests, any "busy" answer from the relay, and anything the run could not remove.
 
+Each error report an app sent during the run (to Estiva ID's `/report`, which files it in Sentry) is listed as an
+`error report:` line with its failure, reason and screen, followed by what that account did in the 15 s before it:
+the pages it went to, each new page, and each request to the apps, the relay or Estiva ID that failed, with its
+error. A report does not fail the run; it is the app's own word, and the lines say which request it was about.
+
 ## After a deploy
 
 `/land` runs the whole test once the merged change is live, and puts the result on the pull request:

@@ -14,7 +14,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { account, launch, peekSlotVersion } from './lib/browser.mjs'
-import { awaitServed, issueOpen, summary, versions } from './lib/report.mjs'
+import { awaitServed, issueOpen, reportsOf, summary, versions } from './lib/report.mjs'
 
 const args = process.argv.slice(2)
 const options = { flow: null, serve: {}, expect: {}, json: null }
@@ -166,6 +166,7 @@ try {
     result.requests.push({ n: me.n, http: me.stats.http, frames: me.stats.frames, pacedSeconds: Math.round((me.stats.pacedMs ?? 0) / 1000), ...(extra.includes(me) ? { fresh: true } : {}) })
     result.busy.push(...me.stats.busy.map((busy) => ({ n: me.n, ...busy })))
     result.stuck = [...(result.stuck ?? []), ...me.stats.stuck.map((what) => `Smoke Test ${me.n} ${what}`)]
+    result.reports = [...(result.reports ?? []), ...reportsOf(me, extra.includes(me))]
   }
 } catch (error) {
   console.error(`The run could not go on: ${error.stack ?? error}`)
