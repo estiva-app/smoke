@@ -14,7 +14,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { account, launch, peekSlotVersion } from './lib/browser.mjs'
-import { awaitServed, issueOpen, summary, versions } from './lib/report.mjs'
+import { awaitServed, issueOpen, reportsOf, summary, versions } from './lib/report.mjs'
 
 const args = process.argv.slice(2)
 const options = { flow: null, serve: {}, expect: {}, json: null }
@@ -82,10 +82,13 @@ const browser = await launch()
 const made = []
 /** Browsers a flow opened besides the two accounts' own (`t.fresh`): their requests and busy answers count too. */
 const extra = []
+// Every account, as soon as it exists: a run that breaks part-way still lists the error reports it caught (cc003e40).
+const accounts = []
 try {
   const peekSlot = await peekSlotVersion(result.versions.peek)
   const one = await account(browser, 1, { serve: options.serve, peekSlot })
   const two = await account(browser, 2, { serve: options.serve, peekSlot })
+  accounts.push(one, two)
   const t = {
     one,
     two,
@@ -171,6 +174,7 @@ try {
   console.error(`The run could not go on: ${error.stack ?? error}`)
   result.error = String(error.message ?? error)
 } finally {
+  result.reports = [...accounts, ...extra.filter((me) => !accounts.includes(me))].flatMap((me) => reportsOf(me, extra.includes(me)))
   await browser.close()
 }
 
