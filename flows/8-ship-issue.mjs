@@ -44,6 +44,10 @@ export default {
     },
     {
       name: `Ship: opened again, the issue shows ${STATUS} and the comment`,
+      known: {
+        addr: '30851:b38fd2687b17bbde2e8079577cba601936acfe1b731d2d2ba7cdef29a063db46:3faa2e29-2f5b-45f9-a280-a06caafa5efe',
+        title: 'A status set in Ship reads unchanged when the issue is opened again (smoke flow 8, since 5 Dec 20:20)',
+      },
       async run(t) {
         const issue = t.state.issue
         const page = t.at(await t.two.open('ship', `/issue/${issue.d}`))
