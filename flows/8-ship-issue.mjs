@@ -27,9 +27,19 @@ export default {
         const issue = t.state.issue
         const page = t.at(await t.two.open('ship', `/issue/${issue.d}`))
         await seeText(page, issue.title, { timeout: 90_000, scope: 'main' })
+        const sent = t.two.stats.published.length
         await page.getByRole('combobox', { name: 'Status' }).or(page.getByRole('button', { name: 'Status' })).first().click({ timeout: 30_000 })
         await page.getByRole('option', { name: STATUS }).or(page.getByRole('menuitemradio', { name: STATUS })).or(page.getByRole('menuitem', { name: STATUS })).first().click({ timeout: 10_000 })
         await t.two.settled()
+        // The screen reading In Progress is no proof: on 5 Dec, 20:16–21:29 UTC, Ship showed it and sent nothing, and
+        // only the reopen step failed, with no reason (SHI-86). The change must be this issue's `status` field (kind 1851).
+        const status = (e) => e.kind === 1851 && e.raw.includes(issue.d) && e.raw.includes('"status"')
+        if (!(await t.two.sent(sent, status))) {
+          const after = t.two.stats.published.slice(sent)
+          const note = (await page.getByRole('status').or(page.getByRole('alert')).allInnerTexts().catch(() => [])).join(' | ').trim()
+          await page.screenshot({ path: `out/status-${issue.d}.png` })
+          throw new Error(`Ship sent no status change (it sent kinds: ${after.map((e) => e.kind).join(', ') || 'nothing'}; the page said: ${note || 'nothing'}; out/status-${issue.d}.png)`)
+        }
       },
     },
     {
