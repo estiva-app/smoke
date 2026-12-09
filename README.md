@@ -110,6 +110,11 @@ one's burst has left that window (`WS_PACE`). Both count the account across ever
 own accounts, so a session using QA-1 at the same time does not count against it. The time it held back is in the
 result. Two runs back to back share the relay's minute, which the second run cannot see: leave a minute between them.
 
+When a write does meet the limit anyway, the app holds it, shows it as sent, and sends it again once the wait is over.
+A step's `settled()` waits for such a write until the relay takes it (at most 80 s), not only for requests on their
+way: on 8 Dec a second run on the same account left Leaf holding flow 9's comment, the next step reloaded the page,
+and the comment was never stored (LFB-22).
+
 ## Accounts
 
 `SMOKE1_EMAIL`, `SMOKE1_SECRET`, `SMOKE2_EMAIL` and `SMOKE2_SECRET` are read from the environment, or from
