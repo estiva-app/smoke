@@ -89,8 +89,10 @@ export default {
         await click(page, 'Delete', { exact: true, timeout: 10_000 })
         await seeText(page, 'Deleted “', { timeout: 30_000 })
         await click(page, 'Undo', { exact: true, timeout: 10_000 })
-        // Undone, it is open again beside the page; then deleted for good, so the page is left as it was.
-        await until(page, 'the highlight back beside the page', () => document.body.innerText.includes('As marked'), null, 30_000)
+        // Undone, it is drawn on the line again; opened and deleted for good, so the page is left as it was.
+        const start = t.state.line.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        await page.getByRole('button', { name: new RegExp(`^Open ${start}`) }).first().click({ timeout: 30_000 })
+        await until(page, 'the highlight beside the page again', () => document.body.innerText.includes('As marked'), null, 30_000)
         await click(page, 'Delete', { exact: true, timeout: 10_000 })
         await seeText(page, 'Deleted “', { timeout: 30_000 })
         await t.two.settled()
