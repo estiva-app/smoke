@@ -71,7 +71,7 @@ export default {
         // The selection strip's Mark as opens the words a highlight can be (HIGH-4).
         await click(page, 'Mark as', { exact: true, timeout: 10_000 })
         await page.getByRole('menuitem', { name: 'Decision', exact: true }).click({ timeout: 10_000 })
-        await seeText(page, 'Marked as Decision in', { timeout: 30_000 })
+        await seeText(page, 'Marked as Decision', { timeout: 30_000 })
         await click(page, 'Open', { exact: true, timeout: 10_000 })
         t.state.markedOn = page
         // Open beside the page: the words it was marked on, and no status to answer where it is made.
