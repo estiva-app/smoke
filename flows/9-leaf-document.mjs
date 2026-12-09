@@ -77,7 +77,7 @@ export default {
         // Open beside the page: the words it was marked on, and no status to answer where it is made.
         await until(page, 'the highlight beside the page, as marked, with no Accept', () => {
           const text = document.body.innerText
-          return text.includes('Marked words') && text.includes('As marked') && !/\bAccept\b/.test(text)
+          return text.includes('As marked') && !/\bAccept\b/.test(text)
         }, null, 30_000)
         await t.two.settled()
       },
@@ -86,13 +86,13 @@ export default {
       name: 'Leaf: Smoke Test 2 deletes the highlight, and is offered Undo',
       async run(t) {
         const page = t.state.markedOn
-        await click(page, 'Delete highlight', { exact: true, timeout: 10_000 })
-        await seeText(page, 'Highlight deleted.', { timeout: 30_000 })
+        await click(page, 'Delete', { exact: true, timeout: 10_000 })
+        await seeText(page, 'Deleted “', { timeout: 30_000 })
         await click(page, 'Undo', { exact: true, timeout: 10_000 })
         // Undone, it is open again beside the page; then deleted for good, so the page is left as it was.
-        await until(page, 'the highlight back beside the page', () => document.body.innerText.includes('Marked words'), null, 30_000)
-        await click(page, 'Delete highlight', { exact: true, timeout: 10_000 })
-        await seeText(page, 'Highlight deleted.', { timeout: 30_000 })
+        await until(page, 'the highlight back beside the page', () => document.body.innerText.includes('As marked'), null, 30_000)
+        await click(page, 'Delete', { exact: true, timeout: 10_000 })
+        await seeText(page, 'Deleted “', { timeout: 30_000 })
         await t.two.settled()
       },
     },
