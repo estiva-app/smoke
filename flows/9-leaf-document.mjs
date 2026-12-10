@@ -12,6 +12,11 @@ import { click, seeText, until } from '../lib/ui.mjs'
 const TEAM = 'QA'
 const BODY = 'main [contenteditable][aria-label="Document"]'
 
+/** Delete on the highlight's own panel: the page holds other Delete buttons, hidden until hovered (a comment's). */
+async function panelDelete(page) {
+  await page.locator('[data-highlight-panel]').getByRole('button', { name: 'Delete', exact: true }).first().click({ timeout: 10_000 })
+}
+
 export default {
   id: '9',
   title: 'Leaf: a document made, written in and commented on a block',
@@ -106,14 +111,14 @@ export default {
       name: 'Leaf: Smoke Test 2 deletes the highlight, and is offered Undo',
       async run(t) {
         const page = t.state.markedOn
-        await click(page, 'Delete', { exact: true, timeout: 10_000 })
+        await panelDelete(page)
         await seeText(page, 'Deleted “', { timeout: 30_000 })
         await click(page, 'Undo', { exact: true, timeout: 10_000 })
         // Undone, it is drawn on the line again; opened and deleted for good, so the page is left as it was.
         const start = t.state.line.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-        await page.getByRole('button', { name: new RegExp(`^Open ${start}`) }).first().click({ timeout: 30_000 })
+        await page.getByRole('button', { name: new RegExp(`^Open ${start}`) }).filter({ visible: true }).first().click({ timeout: 30_000 })
         await until(page, 'the highlight beside the page again', () => document.body.innerText.includes('As marked'), null, 30_000)
-        await click(page, 'Delete', { exact: true, timeout: 10_000 })
+        await panelDelete(page)
         await seeText(page, 'Deleted “', { timeout: 30_000 })
         await t.two.settled()
       },
