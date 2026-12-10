@@ -123,3 +123,7 @@ every 30 s.
 
 `node explore.mjs <n> <app> <path> [--wait ms] [--click label] [--js expr] [--shot file]` opens a page as a smoke
 account, for writing a new step.
+
+## License
+
+[Apache-2.0](LICENSE). Copyright 2026 Estiva.

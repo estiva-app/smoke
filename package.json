@@ -1,5 +1,6 @@
 {
   "name": "@estiva-app/smoke",
+  "license": "Apache-2.0",
   "private": true,
   "type": "module",
   "description": "The smoke test after every deploy: Peek, Ship and Leaf on production, as two test accounts of its own.",
