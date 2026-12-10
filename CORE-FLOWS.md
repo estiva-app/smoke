@@ -28,7 +28,7 @@ are not core, and are checked by that ticket's own Done when.
 | 6 | Sign in once, and every app opens signed in | Estiva ID, Peek, Ship, Leaf | [`flows/6-sign-in.mjs`](flows/6-sign-in.mjs) |
 | 7 | A message in a room shows as unread to the other person | Peek | [`flows/7-peek-message-unread.mjs`](flows/7-peek-message-unread.mjs) |
 | 8 | An issue made, its status changed and a comment added | Ship | [`flows/8-ship-issue.mjs`](flows/8-ship-issue.mjs) |
-| 9 | A document made, written in and commented on | Leaf | [`flows/9-leaf-document.mjs`](flows/9-leaf-document.mjs) |
+| 9 | A document made, written in and commented on; a passage marked, found by search saying its word, and deleted | Leaf | [`flows/9-leaf-document.mjs`](flows/9-leaf-document.mjs) |
 | 10 | Search finds an issue and a document by title | Peek, Ship, Leaf | [`flows/10-search.mjs`](flows/10-search.mjs) |
 
 Below, each app's section lists every flow it takes part in, as a person there sees it, with the smoke test's step in

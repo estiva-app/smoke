@@ -83,6 +83,23 @@ export default {
       },
     },
     {
+      // Search finds every highlight by its title, its row saying its word (HIGH-4).
+      name: 'Leaf: search finds the highlight by its title, saying Decision',
+      continues: true,
+      async run(t) {
+        const page = t.state.markedOn
+        await click(page, 'Search Leaf', { timeout: 30_000 })
+        const box = page.getByRole('combobox', { name: /^Search Leaf/ })
+        await box.fill(t.state.line.slice(0, 40))
+        const row = page.getByRole('option').filter({ hasText: t.stamp }).filter({ hasText: 'Decision' }).first()
+        await row.waitFor({ timeout: 60_000 }).catch(async () => {
+          const offered = await page.getByRole('option').allInnerTexts().catch(() => [])
+          throw new Error(`no highlight row saying Decision; it offered: ${offered.map((o) => o.replace(/\n/g, ' · ')).slice(0, 6).join(' / ') || 'nothing'}`)
+        })
+        await page.keyboard.press('Escape')
+      },
+    },
+    {
       name: 'Leaf: Smoke Test 2 deletes the highlight, and is offered Undo',
       async run(t) {
         const page = t.state.markedOn
