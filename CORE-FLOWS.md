@@ -102,11 +102,11 @@ brackets. A ticket in one app reads its own section and the flows it shares with
 - **6. Sign in once.** Leaf opens signed in after Estiva ID. (flow 6's step)
 - **9. A document's life.** A person presses New document on Home, names it and picks a team, and Leaf opens it. They
   type a line, select its words, press Comment and write a comment, which shows in the Comments column. They select
-  the words again, press Mark as → Decision, and open the highlight beside the page: the words it was marked on, and
+  the words again, press Mark as → Decision, and open the signal beside the page: the words it was marked on, and
   no Accept. They delete it, Undo brings it back, and they delete it again (HIGH-4). Opened again, the line and the
   comment are there. (`Leaf: Smoke Test 2 makes a document in the QA team`, `Leaf: Smoke Test 2 writes a line in it`,
   `Leaf: Smoke Test 2 comments on the line`, `Leaf: Smoke Test 2 marks the line as a Decision and opens it, with no
-  Accept`, `Leaf: Smoke Test 2 deletes the highlight, and is offered Undo`, `Leaf: opened again, the line and its
+  Accept`, `Leaf: Smoke Test 2 deletes the signal, and is offered Undo`, `Leaf: opened again, the line and its
   comment are there`)
 - **10. Search.** A document made in Leaf is found by its title in Peek's search, and in Leaf's own: Search Leaf
   (Ctrl+K) in its top bar finds it by the start of its title and opens it in Leaf (KIN-5). (`Peek: search finds the

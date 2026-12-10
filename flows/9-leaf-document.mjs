@@ -12,7 +12,7 @@ import { click, seeText, until } from '../lib/ui.mjs'
 const TEAM = 'QA'
 const BODY = 'main [contenteditable][aria-label="Document"]'
 
-/** Delete on the highlight's own panel: the page holds other Delete buttons, hidden until hovered (a comment's). */
+/** Delete on the signal's own panel: the page holds other Delete buttons, hidden until hovered (a comment's). */
 async function panelDelete(page) {
   await page.locator('[data-highlight-panel]').getByRole('button', { name: 'Delete', exact: true }).first().click({ timeout: 10_000 })
 }
@@ -79,14 +79,14 @@ export default {
         await seeText(page, t.state.line, { timeout: 60_000, scope: BODY })
         await page.locator(BODY).getByText(t.state.line).first().click({ clickCount: 3 })
         await until(page, 'the line to be selected', (line) => window.getSelection().toString().includes(line), t.state.line, 10_000)
-        // The selection strip's Mark as opens the words a highlight can be (HIGH-4).
+        // The selection strip's Mark as opens the words a signal can be (HIGH-4).
         await click(page, 'Mark as', { exact: true, timeout: 10_000 })
         await page.getByRole('menuitem', { name: 'Decision', exact: true }).click({ timeout: 10_000 })
         await seeText(page, 'Marked as Decision', { timeout: 30_000 })
         await click(page, 'Open', { exact: true, timeout: 10_000 })
         t.state.markedOn = page
         // Open beside the page: the words it was marked on, and no status to answer where it is made.
-        await until(page, 'the highlight beside the page, as marked, with no Accept', () => {
+        await until(page, 'the signal beside the page, as marked, with no Accept', () => {
           const text = document.body.innerText
           return text.includes('As marked') && !/\bAccept\b/.test(text)
         }, null, 30_000)
@@ -94,8 +94,8 @@ export default {
       },
     },
     {
-      // Search finds every highlight by its title, its row saying its word (HIGH-4).
-      name: 'Leaf: Smoke Test 1 finds the highlight by its title in search, saying Decision, and opens it',
+      // Search finds every signal by its title, its row saying its word (HIGH-4).
+      name: 'Leaf: Smoke Test 1 finds the signal by its title in search, saying Decision, and opens it',
       continues: true,
       async run(t) {
         // Smoke Test 1, in the same team, searches from Leaf's home in its own tab, as flow 10 does: Smoke Test 2's
@@ -106,19 +106,19 @@ export default {
         const row = page.getByRole('option').filter({ hasText: t.stamp }).filter({ hasText: 'Decision' }).first()
         await row.waitFor({ timeout: 60_000 }).catch(async () => {
           const offered = await page.getByRole('option').allInnerTexts().catch(() => [])
-          throw new Error(`no highlight row saying Decision; it offered: ${offered.map((o) => o.replace(/\n/g, ' · ')).slice(0, 6).join(' / ') || 'nothing'}`)
+          throw new Error(`no signal row saying Decision; it offered: ${offered.map((o) => o.replace(/\n/g, ' · ')).slice(0, 6).join(' / ') || 'nothing'}`)
         })
         await row.click()
-        await until(page, 'the highlight beside its page', () => document.body.innerText.includes('As marked'), null, 60_000)
+        await until(page, 'the signal beside its page', () => document.body.innerText.includes('As marked'), null, 60_000)
         t.at(t.state.markedOn)
       },
     },
     {
-      name: 'Leaf: Smoke Test 2 deletes the highlight, and is offered Undo',
+      name: 'Leaf: Smoke Test 2 deletes the signal, and is offered Undo',
       // In a long session Undo's restore is not drawn until a reload (10 Dec): passes alone, fails in a full run.
       known: {
         addr: '30851:b38fd2687b17bbde2e8079577cba601936acfe1b731d2d2ba7cdef29a063db46:d10c4ba4-d7de-4f44-ac27-72da99d84b48',
-        title: 'Undo after deleting a highlight does not draw it again until the page is reloaded',
+        title: 'Undo after deleting a signal does not draw it again until the page is reloaded',
       },
       async run(t) {
         const page = t.state.markedOn
