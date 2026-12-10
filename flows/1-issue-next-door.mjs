@@ -81,6 +81,11 @@ export default {
     },
     {
       name: 'Leaf: words typed there are the issue\'s text in Ship',
+      // Sometimes Ship shows the line without its last words (4 runs, 29 Nov–10 Dec); passes on rerun.
+      known: {
+        addr: '30851:b38fd2687b17bbde2e8079577cba601936acfe1b731d2d2ba7cdef29a063db46:1eb2a618-8231-431b-bfeb-feb7cba41db5',
+        title: "The last words typed into an issue's text in Leaf sometimes never reach Ship",
+      },
       async run(t) {
         const issue = t.state.issue
         const page = t.at(await t.one.open('leaf', `/issue/${issue.d}`))
