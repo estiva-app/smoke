@@ -84,11 +84,12 @@ export default {
     },
     {
       // Search finds every highlight by its title, its row saying its word (HIGH-4).
-      name: 'Leaf: search finds the highlight by its title, saying Decision',
+      name: 'Leaf: Smoke Test 1 finds the highlight by its title in search, saying Decision, and opens it',
       continues: true,
       async run(t) {
-        // From Leaf's home, as flow 10 searches; chosen, it opens beside its passage again, ready for the delete.
-        const page = t.at(await t.two.open('leaf', '/'))
+        // Smoke Test 1, in the same team, searches from Leaf's home in its own tab, as flow 10 does: Smoke Test 2's
+        // page stays open and live for the delete (reloading it put the restore after Undo behind the run's held-back reads).
+        const page = t.at(await t.one.open('leaf', '/'))
         await click(page, 'Search Leaf', { timeout: 60_000 })
         await page.getByRole('combobox', { name: /^Search Leaf/ }).fill(t.state.line.slice(0, 40))
         const row = page.getByRole('option').filter({ hasText: t.stamp }).filter({ hasText: 'Decision' }).first()
@@ -97,10 +98,8 @@ export default {
           throw new Error(`no highlight row saying Decision; it offered: ${offered.map((o) => o.replace(/\n/g, ' · ')).slice(0, 6).join(' / ') || 'nothing'}`)
         })
         await row.click()
-        await until(page, 'the highlight beside its page again', () => document.body.innerText.includes('As marked'), null, 60_000)
-        // Opened by whoever marked it: they can delete it from here.
-        await page.getByRole('button', { name: 'Delete', exact: true }).first().waitFor({ timeout: 60_000 })
-        t.state.markedOn = page
+        await until(page, 'the highlight beside its page', () => document.body.innerText.includes('As marked'), null, 60_000)
+        t.at(t.state.markedOn)
       },
     },
     {
