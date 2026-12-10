@@ -28,7 +28,7 @@ are not core, and are checked by that ticket's own Done when.
 | 6 | Sign in once, and every app opens signed in | Estiva ID, Peek, Ship, Leaf | [`flows/6-sign-in.mjs`](flows/6-sign-in.mjs) |
 | 7 | A message in a room shows as unread to the other person | Peek | [`flows/7-peek-message-unread.mjs`](flows/7-peek-message-unread.mjs) |
 | 8 | An issue made, its status changed and a comment added | Ship | [`flows/8-ship-issue.mjs`](flows/8-ship-issue.mjs) |
-| 9 | A document made, written in and commented on | Leaf | [`flows/9-leaf-document.mjs`](flows/9-leaf-document.mjs) |
+| 9 | A document made, written in and commented on; a passage marked, found by search saying its word, and deleted | Leaf | [`flows/9-leaf-document.mjs`](flows/9-leaf-document.mjs) |
 | 10 | Search finds an issue and a document by title | Peek, Ship, Leaf | [`flows/10-search.mjs`](flows/10-search.mjs) |
 
 Below, each app's section lists every flow it takes part in, as a person there sees it, with the smoke test's step in
@@ -101,9 +101,13 @@ brackets. A ticket in one app reads its own section and the flows it shares with
   Comments, without reloading. (`Leaf: the comment arrives without reloading`)
 - **6. Sign in once.** Leaf opens signed in after Estiva ID. (flow 6's step)
 - **9. A document's life.** A person presses New document on Home, names it and picks a team, and Leaf opens it. They
-  type a line, select its words, press Comment and write a comment, which shows in the Comments column. Opened again,
-  the line and the comment are there. (`Leaf: Smoke Test 2 makes a document in the QA team`, `Leaf: Smoke Test 2 writes
-  a line in it`, `Leaf: Smoke Test 2 comments on the line`, `Leaf: opened again, the line and its comment are there`)
+  type a line, select its words, press Comment and write a comment, which shows in the Comments column. They select
+  the words again, press Mark as → Decision, and open the highlight beside the page: the words it was marked on, and
+  no Accept. They delete it, Undo brings it back, and they delete it again (HIGH-4). Opened again, the line and the
+  comment are there. (`Leaf: Smoke Test 2 makes a document in the QA team`, `Leaf: Smoke Test 2 writes a line in it`,
+  `Leaf: Smoke Test 2 comments on the line`, `Leaf: Smoke Test 2 marks the line as a Decision and opens it, with no
+  Accept`, `Leaf: Smoke Test 2 deletes the highlight, and is offered Undo`, `Leaf: opened again, the line and its
+  comment are there`)
 - **10. Search.** A document made in Leaf is found by its title in Peek's search, and in Leaf's own: Search Leaf
   (Ctrl+K) in its top bar finds it by the start of its title and opens it in Leaf (KIN-5). (`Peek: search finds the
   document by the start of its title, and opens it`, `Leaf: search finds the document by the start of its title, and

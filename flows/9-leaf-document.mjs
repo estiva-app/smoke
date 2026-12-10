@@ -3,7 +3,8 @@
  *
  * What a person sees today: Smoke Test 2 presses New document on Leaf's Home, names it and picks the QA team, and Leaf
  * opens it. They type a line in it, select the line's words and press Comment, and write a comment, which shows in the
- * Comments column. Opened again, the line and the comment are there. The run deletes the document.
+ * Comments column. They mark the line as a Decision, open it beside the page (no Accept), delete it, Undo, and
+ * delete it again (HIGH-4). Opened again, the line and the comment are there. The run deletes the document.
  */
 import { deleteDocument, makeDocument } from '../lib/leaf.mjs'
 import { click, seeText, until } from '../lib/ui.mjs'
@@ -57,6 +58,60 @@ export default {
         await until(page, 'the comment beside the page', ({ words, body }) =>
           document.body.innerText.includes(words) && !document.querySelector(body)?.innerText.includes(words),
         { words: t.state.blockComment, body: BODY }, 30_000)
+        await t.two.settled()
+      },
+    },
+    {
+      name: 'Leaf: Smoke Test 2 marks the line as a Decision and opens it, with no Accept',
+      async run(t) {
+        const page = t.at(await t.two.open('leaf', `/document/${t.state.document.d}`))
+        await seeText(page, t.state.line, { timeout: 60_000, scope: BODY })
+        await page.locator(BODY).getByText(t.state.line).first().click({ clickCount: 3 })
+        await until(page, 'the line to be selected', (line) => window.getSelection().toString().includes(line), t.state.line, 10_000)
+        // The selection strip's Mark as opens the words a highlight can be (HIGH-4).
+        await click(page, 'Mark as', { exact: true, timeout: 10_000 })
+        await page.getByRole('menuitem', { name: 'Decision', exact: true }).click({ timeout: 10_000 })
+        await seeText(page, 'Marked as Decision', { timeout: 30_000 })
+        await click(page, 'Open', { exact: true, timeout: 10_000 })
+        t.state.markedOn = page
+        // Open beside the page: the words it was marked on, and no status to answer where it is made.
+        await until(page, 'the highlight beside the page, as marked, with no Accept', () => {
+          const text = document.body.innerText
+          return text.includes('As marked') && !/\bAccept\b/.test(text)
+        }, null, 30_000)
+        await t.two.settled()
+      },
+    },
+    {
+      // Search finds every highlight by its title, its row saying its word (HIGH-4).
+      name: 'Leaf: search finds the highlight by its title, saying Decision',
+      continues: true,
+      async run(t) {
+        const page = t.state.markedOn
+        await click(page, 'Search Leaf', { timeout: 30_000 })
+        const box = page.getByRole('combobox', { name: /^Search Leaf/ })
+        await box.fill(t.state.line.slice(0, 40))
+        const row = page.getByRole('option').filter({ hasText: t.stamp }).filter({ hasText: 'Decision' }).first()
+        await row.waitFor({ timeout: 60_000 }).catch(async () => {
+          const offered = await page.getByRole('option').allInnerTexts().catch(() => [])
+          throw new Error(`no highlight row saying Decision; it offered: ${offered.map((o) => o.replace(/\n/g, ' · ')).slice(0, 6).join(' / ') || 'nothing'}`)
+        })
+        await page.keyboard.press('Escape')
+      },
+    },
+    {
+      name: 'Leaf: Smoke Test 2 deletes the highlight, and is offered Undo',
+      async run(t) {
+        const page = t.state.markedOn
+        await click(page, 'Delete', { exact: true, timeout: 10_000 })
+        await seeText(page, 'Deleted “', { timeout: 30_000 })
+        await click(page, 'Undo', { exact: true, timeout: 10_000 })
+        // Undone, it is drawn on the line again; opened and deleted for good, so the page is left as it was.
+        const start = t.state.line.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        await page.getByRole('button', { name: new RegExp(`^Open ${start}`) }).first().click({ timeout: 30_000 })
+        await until(page, 'the highlight beside the page again', () => document.body.innerText.includes('As marked'), null, 30_000)
+        await click(page, 'Delete', { exact: true, timeout: 10_000 })
+        await seeText(page, 'Deleted “', { timeout: 30_000 })
         await t.two.settled()
       },
     },
