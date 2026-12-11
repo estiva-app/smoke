@@ -4,7 +4,10 @@
  * What a person sees today: Smoke Test 2 arrives in a new browser that is signed in to Estiva ID only. Peek opens
  * signed in, with no sign-in screen, and its account menu names them; then Ship and Leaf, in the same browser, open
  * signed in too and show their name.
- * Each app turns Estiva ID's sign-in into its own on its first open, with no click.
+ * Each app turns Estiva ID's sign-in into its own on its first open, with no click. Peek also needs a key on the
+ * device: a browser that never had one shows Estiva ID's Continue card on Peek's first open, and a tap on it opens
+ * the key. This browser has its own profile (lib/passkey.mjs): the tap was made once, with a virtual passkey, and the
+ * key stays open in it, so the run starts from the cookie only and the card is not shown again.
  */
 import { click, seeText } from '../lib/ui.mjs'
 
