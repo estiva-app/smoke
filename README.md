@@ -54,6 +54,18 @@ The flows are listed in [CORE-FLOWS.md](CORE-FLOWS.md), as a person sees them in
 walk each one and how a flow gets in or out. Each flow's file says, at its top, what a person sees today. A run's
 titles carry a word of their own (`r` and six letters), since search matches the starts of words.
 
+## The key Peek needs
+
+Peek signs and decrypts on the person's device, so a browser signed in to Estiva ID with no key open is sent, on
+Peek's first open, to Estiva ID's Continue card, and one tap with a passkey opens it. The smoke accounts sign in with
+the test login and have no passkey. A virtual passkey (Chromium's WebAuthn with PRF) cannot be exported into another
+browser (its PRF secret does not travel), and Estiva ID cannot delete a passkey, so each account's browser keeps a
+profile (`~/.cache/estiva-smoke/profile-smoke<n>`, and `-fresh` for flow 6's new browser) and the key is opened in it
+once: `lib/passkey.mjs` enrols a virtual passkey and signs in with it the first time a profile has no key, then finds
+the key there on every later run. A run clears the cookies and the apps' own storage of a profile first, so it still
+starts as a person arriving with a sign-in only. Three passkeys per account is the cost of the three profiles; a
+deleted profile makes one more.
+
 ## What it keeps, and what it removes
 
 The standing files live in the QA team and are listed in `standing.json`: the project "Smoke test", its issue, a Leaf

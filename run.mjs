@@ -110,7 +110,7 @@ try {
     },
     /** A new browser for account `n` that holds only Estiva ID's sign-in cookie, as a person arriving fresh. Close it. */
     async fresh(n) {
-      const me = await account(browser, n, { serve: options.serve, peekSlot })
+      const me = await account(browser, n, { serve: options.serve, peekSlot, profile: '-fresh' })
       extra.push(me)
       return me
     },

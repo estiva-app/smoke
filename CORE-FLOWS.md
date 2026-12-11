@@ -37,8 +37,12 @@ brackets. A ticket in one app reads its own section and the flows it shares with
 ## Estiva ID
 
 - **6. Sign in once.** In a new browser, a person signs in to Estiva ID, then opens Peek, Ship and Leaf. Each opens
-  signed in, with no sign-in screen and no click, and shows their name. (`Peek, then Ship, then Leaf: each opens signed
-  in, in one new browser`)
+  signed in, with no sign-in screen, and shows their name. Ship and Leaf need no click. Peek signs and decrypts on the
+  person's device, so a browser that was signed in before it held a key shows one Continue card on its first open
+  (Estiva ID's unlock page, "Continue with passkey"; one tap opens the key on that browser and the card returns to
+  Peek), and in Safari one tap in Peek's own frame; after that, nothing. The smoke accounts have no passkey of their
+  own: each test browser keeps a profile whose key was opened once with a virtual passkey (`lib/passkey.mjs`), so a run
+  does not show the card again. (`Peek, then Ship, then Leaf: each opens signed in, in one new browser`)
 
 ## Peek
 
@@ -53,7 +57,9 @@ brackets. A ticket in one app reads its own section and the flows it shares with
   conversation, without reloading. (`Peek: the comment arrives without reloading`)
 - **5. A mention.** When someone mentions a person in a Ship comment, that comment is on the person's Desk, naming them.
   (`Peek: the mention is on Smoke Test 1's Desk`)
-- **6. Sign in once.** Peek opens signed in after Estiva ID. (flow 6's step)
+- **6. Sign in once.** Peek opens signed in after Estiva ID. In a browser with no key open it first shows Estiva ID's
+  Continue card, once; the person taps it and lands back in Peek, and in Safari one tap in Peek's own frame. The smoke
+  accounts' browsers had that tap made once, so Peek opens on the Desk. (flow 6's step)
 - **7. Unread.** A person has Peek open on Teams, and their team room's row is quiet. Someone else sends a message in
   the room. Without a reload, the row's dot turns blue. They open the room, read the message, and the row is quiet
   again. (`Peek: the room turns unread for Smoke Test 1 without reloading`, `Peek: Smoke Test 1 opens the room, reads
