@@ -158,7 +158,8 @@ export default {
         await add.or(kept).first().waitFor({ timeout: 60_000 })
         if (await add.isVisible().catch(() => false)) await add.click()
         await kept.waitFor({ timeout: 30_000 })
-        await peek.goto(new URL('/', peek.url()).href)
+        // In the app, not a reload: Open work is saved after the button shows it, and a reload can cut the save off.
+        await peek.getByRole('link', { name: 'Desk', exact: true }).first().click()
         const row = peek.getByRole('link', { name: t.state.document.title }).first()
         await row.waitFor({ timeout: 60_000 })
         // The card opens on resting on the row; its line names who deleted it and its word.
