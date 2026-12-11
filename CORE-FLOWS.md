@@ -28,7 +28,7 @@ are not core, and are checked by that ticket's own Done when.
 | 6 | Sign in once, and every app opens signed in | Estiva ID, Peek, Ship, Leaf | [`flows/6-sign-in.mjs`](flows/6-sign-in.mjs) |
 | 7 | A message in a room shows as unread to the other person | Peek | [`flows/7-peek-message-unread.mjs`](flows/7-peek-message-unread.mjs) |
 | 8 | An issue made, its status changed and a comment added | Ship | [`flows/8-ship-issue.mjs`](flows/8-ship-issue.mjs) |
-| 9 | A document made, written in and commented on; a passage marked, found by search saying its word, and deleted | Leaf | [`flows/9-leaf-document.mjs`](flows/9-leaf-document.mjs) |
+| 9 | A document made, written in and commented on; a passage marked, found by search saying its word, and deleted; someone else's delete lights the page's row for whoever marked it, and Restore brings it back | Leaf, Peek | [`flows/9-leaf-document.mjs`](flows/9-leaf-document.mjs) |
 | 10 | Search finds an issue and a document by title | Peek, Ship, Leaf | [`flows/10-search.mjs`](flows/10-search.mjs) |
 
 Below, each app's section lists every flow it takes part in, as a person there sees it, with the smoke test's step in
@@ -103,11 +103,15 @@ brackets. A ticket in one app reads its own section and the flows it shares with
 - **9. A document's life.** A person presses New document on Home, names it and picks a team, and Leaf opens it. They
   type a line, select its words, press Comment and write a comment, which shows in the Comments column. They select
   the words again, press Mark as → Decision, and open the signal beside the page: the words it was marked on, and
-  no Accept. They delete it, Undo brings it back, and they delete it again (HIGH-4). Opened again, the line and the
+  no Accept. They delete it, and Undo brings it back (HIGH-4). Then someone else deletes it: in Peek, the page (kept
+  in their Open work) lights for the person who marked it, its card says who deleted their Decision, and its line
+  opens the signal with Restore, which brings it back on the line in Leaf (HIGH-9). Opened again, the line and the
   comment are there. (`Leaf: Smoke Test 2 makes a document in the QA team`, `Leaf: Smoke Test 2 writes a line in it`,
   `Leaf: Smoke Test 2 comments on the line`, `Leaf: Smoke Test 2 marks the line as a Decision and opens it, with no
-  Accept`, `Leaf: Smoke Test 2 deletes the signal, and is offered Undo`, `Leaf: opened again, the line and its
-  comment are there`)
+  Accept`, `Leaf: Smoke Test 1 finds the signal by its title in search, saying Decision, and opens it`, `Leaf: Smoke
+  Test 2 deletes the signal, and is offered Undo`, `Leaf: Smoke Test 1 deletes Smoke Test 2's signal`, `Peek: the
+  page's row lights for Smoke Test 2, saying Smoke Test 1 deleted their Decision, and Restore brings it back`,
+  `Leaf: opened again, the line and its comment are there`)
 - **10. Search.** A document made in Leaf is found by its title in Peek's search, and in Leaf's own: Search Leaf
   (Ctrl+K) in its top bar finds it by the start of its title and opens it in Leaf (KIN-5). (`Peek: search finds the
   document by the start of its title, and opens it`, `Leaf: search finds the document by the start of its title, and

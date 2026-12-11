@@ -112,6 +112,8 @@ export default {
         })
         await row.click()
         await until(page, 'the signal beside its page', () => document.body.innerText.includes('As marked'), null, 60_000)
+        // Smoke Test 1 deletes it from here once Smoke Test 2 has had their Undo (HIGH-9).
+        t.state.oneSignal = page
         t.at(t.state.markedOn)
       },
     },
@@ -131,6 +133,53 @@ export default {
         // once): a full run holds reads back up to ~40 s, so the live wait is flow 9's 60 s. The page is deleted at the end.
         const start = t.state.line.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
         await page.getByRole('button', { name: new RegExp(`^Open ${start}`) }).first().waitFor({ state: 'attached', timeout: 60_000 })
+        await t.two.settled()
+      },
+    },
+    {
+      // HIGH-9: someone else's delete tells whoever marked it.
+      name: 'Leaf: Smoke Test 1 deletes Smoke Test 2\'s signal',
+      async run(t) {
+        const page = t.at(t.state.oneSignal)
+        await page.reload()
+        await until(page, 'the signal beside its page', () => document.body.innerText.includes('As marked'), null, 60_000)
+        await panelDelete(page)
+        await seeText(page, 'Deleted “', { timeout: 30_000 })
+        await t.one.settled()
+      },
+    },
+    {
+      name: 'Peek: the page\'s row lights for Smoke Test 2, saying Smoke Test 1 deleted their Decision, and Restore brings it back',
+      async run(t) {
+        // The Desk lights the files a person keeps in Open work: Smoke Test 2 adds the page there first.
+        const peek = t.at(await t.two.open('peek', `/document/${t.state.document.d}`))
+        const add = peek.getByRole('button', { name: 'Add to Open work' })
+        const kept = peek.getByRole('button', { name: 'In Open work' })
+        await add.or(kept).first().waitFor({ timeout: 60_000 })
+        if (await add.isVisible().catch(() => false)) await add.click()
+        await kept.waitFor({ timeout: 30_000 })
+        // In the app, not a reload: Open work is saved after the button shows it, and a reload can cut the save off.
+        await peek.getByRole('link', { name: 'Desk', exact: true }).first().click()
+        const row = peek.getByRole('link', { name: t.state.document.title }).first()
+        await row.waitFor({ timeout: 60_000 })
+        // The card opens on resting on the row; its line names who deleted it and its word.
+        const line = peek.getByRole('link').filter({ hasText: 'deleted your Decision' }).first()
+        // The row lights once Peek's read of what tells Smoke Test 2 answers: rest on it until its card says so.
+        for (let i = 0; i < 12 && !(await line.isVisible().catch(() => false)); i++) {
+          await row.hover()
+          await peek.waitForTimeout(5_000)
+          await peek.mouse.move(0, 0)
+        }
+        await row.hover()
+        await line.waitFor({ timeout: 10_000 })
+        await line.click()
+        await click(peek, 'Restore', { exact: true, timeout: 30_000 })
+        await until(peek, 'the Deleted notice to go once restored', () => !document.body.innerText.includes('Deleted by'), null, 30_000)
+        // Back on the page: Smoke Test 2's Leaf, opened again, draws it on the line.
+        const leaf = t.state.markedOn
+        await leaf.reload()
+        const start = t.state.line.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        await leaf.getByRole('button', { name: new RegExp(`^Open ${start}`) }).first().waitFor({ state: 'attached', timeout: 60_000 })
         await t.two.settled()
       },
     },
