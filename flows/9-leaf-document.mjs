@@ -102,7 +102,9 @@ export default {
         // page stays open and live for the delete (reloading it put the restore after Undo behind the run's held-back reads).
         const page = t.at(await t.one.open('leaf', '/'))
         await click(page, 'Search Leaf', { timeout: 60_000 })
-        await page.getByRole('combobox', { name: /^Search Leaf/ }).fill(t.state.line.slice(0, 40))
+        // The whole line, with its stamp: every run leaves its signal (Undo brings it back), and the first 40 characters
+        // are the same in all of them, so search offered three older ones and not this run's (11 Dec).
+        await page.getByRole('combobox', { name: /^Search Leaf/ }).fill(t.state.line)
         const row = page.getByRole('option').filter({ hasText: t.stamp }).filter({ hasText: 'Decision' }).first()
         await row.waitFor({ timeout: 60_000 }).catch(async () => {
           const offered = await page.getByRole('option').allInnerTexts().catch(() => [])
