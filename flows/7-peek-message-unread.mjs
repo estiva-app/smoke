@@ -55,6 +55,11 @@ export default {
     },
     {
       name: 'Peek: the room turns unread for Smoke Test 1 without reloading',
+      // Fails since 14 Dec 10:56Z, on the Peek, relay and Estiva ID builds before that day's deploys too.
+      known: {
+        addr: '30851:b38fd2687b17bbde2e8079577cba601936acfe1b731d2d2ba7cdef29a063db46:1c99b456-51ac-4a74-938c-df1215ef0bf8',
+        title: 'A new message in a room no longer lights its row for the other person',
+      },
       async run(t) {
         const page = t.at(t.state.teams)
         const d = dOf(t.standing.room)
