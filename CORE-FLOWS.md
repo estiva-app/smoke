@@ -59,7 +59,9 @@ brackets. A ticket in one app reads its own section and the flows it shares with
   (`Peek: the mention is on Smoke Test 1's Desk`)
 - **6. Sign in once.** Peek opens signed in after Estiva ID. In a browser with no key open it first shows Estiva ID's
   Continue card, once; the person taps it and lands back in Peek, and in Safari one tap in Peek's own frame. The smoke
-  accounts' browsers had that tap made once, so Peek opens on the Desk. (flow 6's step)
+  accounts' browsers had that tap made once, so Peek opens on the Desk. (flow 6's step) After Safari quits, Peek, Ship
+  and Leaf open with nothing asked; a week unused, cleared history or a sign-out asks one tap again. The smoke test
+  runs in Chromium and cannot quit Safari: that part is checked on an iPhone (PEEKS-6, estiva-id#139).
 - **7. Unread.** A person has Peek open on Teams, and their team room's row is quiet. Someone else sends a message in
   the room. Without a reload, the row's dot turns blue. They open the room, read the message, and the row is quiet
   again. (`Peek: the room turns unread for Smoke Test 1 without reloading`, `Peek: Smoke Test 1 opens the room, reads
