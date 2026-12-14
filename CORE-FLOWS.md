@@ -37,10 +37,11 @@ brackets. A ticket in one app reads its own section and the flows it shares with
 ## Estiva ID
 
 - **6. Sign in once.** In a new browser, a person signs in to Estiva ID, then opens Peek, Ship and Leaf. Each opens
-  signed in, with no sign-in screen, and shows their name. Ship and Leaf need no click. Peek signs and decrypts on the
-  person's device, so a browser that was signed in before it held a key shows one Continue card on its first open
+  signed in, with no sign-in screen, and shows their name. Peek, Ship and Leaf sign and decrypt on the person's device
+  (PEEKS-7), so a browser that was signed in before it held a key shows one Continue card on the first app opened
   (Estiva ID's unlock page, "Continue with passkey"; one tap opens the key on that browser and the card returns to
-  Peek), and in Safari one tap in Peek's own frame; after that, nothing. The smoke accounts have no passkey of their
+  that app), and the other two then need no click; in Safari each app asks one tap in its own frame; after that,
+  nothing. The smoke accounts have no passkey of their
   own: each test browser keeps a profile whose key was opened once with a virtual passkey (`lib/passkey.mjs`), so a run
   does not show the card again. (`Peek, then Ship, then Leaf: each opens signed in, in one new browser`)
 
@@ -84,7 +85,9 @@ brackets. A ticket in one app reads its own section and the flows it shares with
   comments on the issue`)
 - **5. A mention.** A person mentions someone in a comment, and the comment reaches that person's Desk in Peek.
   (`Ship: Smoke Test 2 mentions Smoke Test 1 in a comment`)
-- **6. Sign in once.** Ship opens signed in after Estiva ID. (flow 6's step)
+- **6. Sign in once.** Ship opens signed in after Estiva ID, and signs and decrypts on the device: with the key already
+  open on the browser (Peek's step opened it) it asks nothing; in Safari it asks one tap in Ship's own frame. (flow 6's
+  step)
 - **8. An issue's life.** A person adds an issue, someone else sets its Status from Todo to In Progress and comments
   on it. Opened again, the issue shows In Progress and the comment. (`Ship: Smoke Test 1 adds an issue`, `Ship: Smoke
   Test 2 sets its status to In Progress`, `Ship: Smoke Test 2 comments on it`, `Ship: opened again, the issue shows In
@@ -107,7 +110,8 @@ brackets. A ticket in one app reads its own section and the flows it shares with
   issue and the document`)
 - **4. A comment arrives.** With an issue open, a person sees a comment someone else just wrote in Ship appear under
   Comments, without reloading. (`Leaf: the comment arrives without reloading`)
-- **6. Sign in once.** Leaf opens signed in after Estiva ID. (flow 6's step)
+- **6. Sign in once.** Leaf opens signed in after Estiva ID, and signs and decrypts on the device: with the key already
+  open on the browser it asks nothing; in Safari it asks one tap in Leaf's own frame. (flow 6's step)
 - **9. A document's life.** A person presses New document on Home, names it and picks a team, and Leaf opens it. They
   type a line, select its words, press Comment and write a comment, which shows in the Comments column. They select
   the words again, press Mark as → Decision, and open the signal beside the page: the words it was marked on, and
