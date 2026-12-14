@@ -54,10 +54,12 @@ The flows are listed in [CORE-FLOWS.md](CORE-FLOWS.md), as a person sees them in
 walk each one and how a flow gets in or out. Each flow's file says, at its top, what a person sees today. A run's
 titles carry a word of their own (`r` and six letters), since search matches the starts of words.
 
-## The key Peek needs
+## The key the apps need
 
-Peek signs and decrypts on the person's device, so a browser signed in to Estiva ID with no key open is sent, on
-Peek's first open, to Estiva ID's Continue card, and one tap with a passkey opens it. The smoke accounts sign in with
+Peek, Ship and Leaf sign and decrypt on the person's device (PEEKS-6, PEEKS-7), so a browser signed in to Estiva ID
+with no key open is sent, on the first app's open, to Estiva ID's Continue card, and one tap with a passkey opens it.
+Nothing in the kit signs through Estiva ID either: `clean.mjs events` signs its relay reads and deletes in the
+account's browser, by asking Estiva ID's signer page from a Ship tab as Ship does (`lib/signer.mjs`, PEEKS-8). The smoke accounts sign in with
 the test login and have no passkey. A virtual passkey (Chromium's WebAuthn with PRF) cannot be exported into another
 browser (its PRF secret does not travel), and Estiva ID cannot delete a passkey, so each account's browser keeps a
 profile (`~/.cache/estiva-smoke/profile-smoke<n>`, and `-fresh` for flow 6's new browser) and the key is opened in it
