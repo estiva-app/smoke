@@ -5,7 +5,7 @@
  * - Peek: the issue's page has its title in the side panel's Overview card and its conversation in the middle. Peek
  *   draws another app's file as a card with its title and summary, not its text (Katerina's review, 30 Oct,
  *   peek#583), so the issue's text and picture are not drawn in Peek.
- * - Leaf: the issue opens as a page: its title, its text, the picture as a card with its thumbnail, and its
+ * - Leaf: the issue opens as a page: its title, its text, the picture at the page's width with its name, and its
  *   conversation beside it.
  * - An issue with no text opens in Leaf's editor, empty, and what is typed there is the issue's text in Ship
  *   (leaf#137), with its conversation beside it (fixed by leaf#137 too, 19 Nov).
