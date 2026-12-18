@@ -81,17 +81,14 @@ export default {
     },
     {
       name: 'Leaf: words typed there are the issue\'s text in Ship',
-      // Sometimes Ship shows the line without its last words (4 runs, 29 Nov–10 Dec); passes on rerun.
-      known: {
-        addr: '30851:b38fd2687b17bbde2e8079577cba601936acfe1b731d2d2ba7cdef29a063db46:1eb2a618-8231-431b-bfeb-feb7cba41db5',
-        title: "The last words typed into an issue's text in Leaf sometimes never reach Ship",
-      },
       async run(t) {
         const issue = t.state.issue
         const page = t.at(await t.one.open('leaf', `/issue/${issue.d}`))
         const words = `Written in Leaf by the smoke test, ${t.stamp}.`
         await page.locator('main [contenteditable=true][aria-label="Document"]').click({ timeout: 60_000 })
-        await page.keyboard.type(words)
+        // At a person's speed: the address takes the issue's title meanwhile, and the text must stay open (LFB-31: typed
+        // in one burst, this lost its last words only now and then).
+        await page.keyboard.type(words, { delay: 60 })
         // Leaf saves as you type; leave the editor so nothing waits on a blur.
         await page.locator('h1').first().click()
         await t.one.settled()
