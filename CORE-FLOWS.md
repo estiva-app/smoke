@@ -100,7 +100,7 @@ brackets. A ticket in one app reads its own section and the flows it shares with
 ## Leaf
 
 - **1. An issue from Ship.** A person opens an issue made in Ship. It opens as a page: its title, its text, its
-  picture as a card with its thumbnail, and its conversation beside it. An issue with no text opens in the editor,
+  picture at the page's width with its name, and its conversation beside it. An issue with no text opens in the editor,
   empty, with its conversation beside it, and what they type there is the issue's text in Ship. (`Leaf: the issue opens
   with its title, text, picture and conversation`, `Leaf: the issue with no text opens in the editor`, `Leaf: the issue
   with no text shows its conversation`, `Leaf: words typed there are the issue's text in Ship`)
