@@ -59,6 +59,11 @@ export default {
     },
     {
       name: 'Ship: add an issue with only a title',
+      // Over 30 s in half the runs since 18 Dec 21:00Z, on the Ship build before that evening's deploy too.
+      known: {
+        addr: '30851:b38fd2687b17bbde2e8079577cba601936acfe1b731d2d2ba7cdef29a063db46:9a90405a-6c4a-4e2d-9f40-74a2fbf87f7e',
+        title: 'Adding an issue waits while Ship reads every issue ever deleted',
+      },
       async run(t) {
         await runIssue(t)
       },
