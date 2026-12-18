@@ -113,12 +113,14 @@ brackets. A ticket in one app reads its own section and the flows it shares with
 - **6. Sign in once.** Leaf opens signed in after Estiva ID, and signs and decrypts on the device: with the key already
   open on the browser it asks nothing; in Safari it asks one tap in Leaf's own frame. (flow 6's step)
 - **9. A document's life.** A person presses New document on Home, names it and picks a team, and Leaf opens it. They
-  type a line, select its words, press Comment and write a comment, which shows in the Comments column. They select
+  type a line. They type another and close the page with the caret still in it: opened again, Leaf saves it, and
+  someone else sees it (LFB-31). They select the first line's words, press Comment and write a comment, which shows in the Comments column. They select
   the words again, press Mark as → Decision, and open the signal beside the page: the words it was marked on, and
   no Accept. They delete it, and Undo brings it back (HIGH-4). Then someone else deletes it: in Peek, the page (kept
   in their Open work) lights for the person who marked it, its card says who deleted their Decision, and its line
   opens the signal with Restore, which brings it back on the line in Leaf (HIGH-9). Opened again, the line and the
   comment are there. (`Leaf: Smoke Test 2 makes a document in the QA team`, `Leaf: Smoke Test 2 writes a line in it`,
+  `Leaf: a line typed as the page is closed is there when Leaf is opened again`,
   `Leaf: Smoke Test 2 comments on the line`, `Leaf: Smoke Test 2 marks the line as a Decision and opens it, with no
   Accept`, `Leaf: Smoke Test 1 finds the signal by its title in search, saying Decision, and opens it`, `Leaf: Smoke
   Test 2 deletes the signal, and is offered Undo`, `Leaf: Smoke Test 1 deletes Smoke Test 2's signal`, `Peek: the

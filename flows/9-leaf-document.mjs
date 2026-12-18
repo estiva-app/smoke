@@ -50,6 +50,27 @@ export default {
       },
     },
     {
+      // LFB-31: the page closed before its text was saved, and the words were gone with nothing said.
+      name: 'Leaf: a line typed as the page is closed is there when Leaf is opened again',
+      async run(t) {
+        const page = t.at(await t.two.open('leaf', `/document/${t.state.document.d}`))
+        await seeText(page, t.state.line, { timeout: 60_000, scope: BODY })
+        const line = `Closed with the caret here, ${t.stamp}.`
+        await page.locator(BODY).getByText(t.state.line).first().click()
+        await page.keyboard.press('Control+End')
+        await page.keyboard.press('Enter')
+        await page.keyboard.type(line)
+        await seeText(page, line, { scope: BODY })
+        // The caret is still in the text: nothing has told Leaf to save it.
+        await page.goto('about:blank')
+        await t.two.open('leaf', '/')
+        // Read as the other person: this browser shows its own words even when they reached nobody.
+        const theirs = t.at(await t.one.open('leaf', `/document/${t.state.document.d}`))
+        await seeText(theirs, line, { timeout: 60_000, scope: BODY })
+        await t.two.settled()
+      },
+    },
+    {
       name: 'Leaf: Smoke Test 2 comments on the line',
       async run(t) {
         const page = t.at(await t.two.open('leaf', `/document/${t.state.document.d}`))
