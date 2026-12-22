@@ -40,7 +40,8 @@ brackets. A ticket in one app reads its own section and the flows it shares with
   signed in, with no sign-in screen, and shows their name. Peek, Ship and Leaf sign and decrypt on the person's device
   (PEEKS-7), so a browser that was signed in before it held a key shows one Continue card on the first app opened
   (Estiva ID's unlock page, "Continue with passkey"; one tap opens the key on that browser and the card returns to
-  that app), and the other two then need no click. In Safari and on an iPhone, the passkey tap that signs a person in
+  that app), and the other two then need no click. On Windows, someone who signed in with Windows Hello, which cannot
+  lock a key, meets "Use another passkey" there instead, and chooses or saves one that opens the apps (PEEKS-16). In Safari and on an iPhone, the passkey tap that signs a person in
   opens all three, for a second person on the same phone too; a browser signed in without that tap (a passkey just made
   from an invite) asks once, in the first app (PEEKS-24). A message or comment sent just as the key turns out locked goes out once after that tap, in Peek,
   Ship and Leaf (PEEKS-18); one with a file waits in the box instead. The smoke accounts have no passkey of their
