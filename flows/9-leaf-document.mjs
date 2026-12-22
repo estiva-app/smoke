@@ -185,14 +185,15 @@ export default {
         await row.waitFor({ timeout: 60_000 })
         // The card opens on resting on the row; its line names who deleted it and its word.
         const line = peek.getByRole('link').filter({ hasText: 'deleted your Decision' }).first()
-        // The row lights once Peek's read of what tells Smoke Test 2 answers: rest on it until its card says so.
-        for (let i = 0; i < 12 && !(await line.isVisible().catch(() => false)); i++) {
+        // The row lights once Peek's read of what tells Smoke Test 2 answers: rest on it until its card says so. Then stay:
+        // leaving the card is seeing it (HIGH-9), and the line does not come back.
+        for (let i = 0; i < 12; i++) {
           await row.hover()
-          await peek.waitForTimeout(5_000)
+          if (await line.waitFor({ timeout: 5_000 }).then(() => true, () => false)) break
           await peek.mouse.move(0, 0)
+          await peek.waitForTimeout(500)
         }
-        await row.hover()
-        await line.waitFor({ timeout: 10_000 })
+        await line.waitFor({ timeout: 1_000 })
         await line.click()
         await click(peek, 'Restore', { exact: true, timeout: 30_000 })
         await until(peek, 'the Deleted notice to go once restored', () => !document.body.innerText.includes('Deleted by'), null, 30_000)
