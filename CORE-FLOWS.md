@@ -40,8 +40,9 @@ brackets. A ticket in one app reads its own section and the flows it shares with
   signed in, with no sign-in screen, and shows their name. Peek, Ship and Leaf sign and decrypt on the person's device
   (PEEKS-7), so a browser that was signed in before it held a key shows one Continue card on the first app opened
   (Estiva ID's unlock page, "Continue with passkey"; one tap opens the key on that browser and the card returns to
-  that app), and the other two then need no click; on Safari, one passkey tap in each app the first time; after
-  that, nothing. A message or comment sent just as the key turns out locked goes out once after that tap, in Peek,
+  that app), and the other two then need no click. In Safari and on an iPhone, the passkey tap that signs a person in
+  opens all three, for a second person on the same phone too; a browser signed in without that tap (a passkey just made
+  from an invite) asks once, in the first app (PEEKS-24). A message or comment sent just as the key turns out locked goes out once after that tap, in Peek,
   Ship and Leaf (PEEKS-18); one with a file waits in the box instead. The smoke accounts have no passkey of their
   own: each test browser keeps a profile whose key was opened once with a virtual passkey (`lib/passkey.mjs`), so a run
   does not show the card again. (`Peek, then Ship, then Leaf: each opens signed in, in one new browser`)
@@ -60,7 +61,8 @@ brackets. A ticket in one app reads its own section and the flows it shares with
 - **5. A mention.** When someone mentions a person in a Ship comment, that comment is on the person's Desk, naming them.
   (`Peek: the mention is on Smoke Test 1's Desk`)
 - **6. Sign in once.** Peek opens signed in after Estiva ID. In a browser with no key open it first shows Estiva ID's
-  Continue card, once; the person taps it and lands back in Peek, and in Safari one tap in Peek's own frame. The smoke
+  Continue card, once; the person taps it and lands back in Peek; in Safari that button is in Peek itself, and only when the sign-in was not
+  a passkey tap (PEEKS-24). The smoke
   accounts' browsers had that tap made once, so Peek opens on the Desk. (flow 6's step) After Safari quits, Peek, Ship
   and Leaf open with nothing asked; a week unused, cleared history or a sign-out asks one tap again. The smoke test
   runs in Chromium and cannot quit Safari: that part is checked on an iPhone (PEEKS-6, estiva-id#139).
@@ -87,8 +89,7 @@ brackets. A ticket in one app reads its own section and the flows it shares with
 - **5. A mention.** A person mentions someone in a comment, and the comment reaches that person's Desk in Peek.
   (`Ship: Smoke Test 2 mentions Smoke Test 1 in a comment`)
 - **6. Sign in once.** Ship opens signed in after Estiva ID, and signs and decrypts on the device: with the key already
-  open on the browser (Peek's step opened it) it asks nothing; in Safari it asks one tap in Ship's own frame. (flow 6's
-  step)
+  open on the browser (Peek's step opened it) it asks nothing, in Safari too. (flow 6's step)
 - **8. An issue's life.** A person adds an issue, someone else sets its Status from Todo to In Progress and comments
   on it. Opened again, the issue shows In Progress and the comment. (`Ship: Smoke Test 1 adds an issue`, `Ship: Smoke
   Test 2 sets its status to In Progress`, `Ship: Smoke Test 2 comments on it`, `Ship: opened again, the issue shows In
@@ -112,7 +113,7 @@ brackets. A ticket in one app reads its own section and the flows it shares with
 - **4. A comment arrives.** With an issue open, a person sees a comment someone else just wrote in Ship appear under
   Comments, without reloading. (`Leaf: the comment arrives without reloading`)
 - **6. Sign in once.** Leaf opens signed in after Estiva ID, and signs and decrypts on the device: with the key already
-  open on the browser it asks nothing; in Safari it asks one tap in Leaf's own frame. (flow 6's step)
+  open on the browser it asks nothing, in Safari too. (flow 6's step)
 - **9. A document's life.** A person presses New document on Home, names it and picks a team, and Leaf opens it. They
   type a line. They type another and close the page with the caret still in it: opened again, Leaf saves it, and
   someone else sees it (LFB-31). They select the first line's words, press Comment and write a comment, which shows in the Comments column. They select
