@@ -41,7 +41,8 @@ brackets. A ticket in one app reads its own section and the flows it shares with
   (PEEKS-7), so a browser that was signed in before it held a key shows one Continue card on the first app opened
   (Estiva ID's unlock page, "Continue with passkey"; one tap opens the key on that browser and the card returns to
   that app), and the other two then need no click; on Safari, one passkey tap in each app the first time; after
-  that, nothing. The smoke accounts have no passkey of their
+  that, nothing. A message or comment sent just as the key turns out locked goes out once after that tap, in Peek,
+  Ship and Leaf (PEEKS-18); one with a file waits in the box instead. The smoke accounts have no passkey of their
   own: each test browser keeps a profile whose key was opened once with a virtual passkey (`lib/passkey.mjs`), so a run
   does not show the card again. (`Peek, then Ship, then Leaf: each opens signed in, in one new browser`)
 
