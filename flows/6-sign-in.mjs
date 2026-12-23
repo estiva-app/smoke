@@ -45,24 +45,24 @@ export default {
 async function signsOutEverywhere(t, me) {
   // Something is there to lose, or an empty app would pass for a cleared one.
   await leaveUnsentInShip(t, me, await runIssue(t), 'Not sent yet')
-  for (const app of ['peek', 'ship']) await untilKept(me, app, (has) => has.includes('what they read'))
-  await untilKept(me, 'ship', (has) => has.some((what) => what.includes('draft')))
+  for (const app of ['peek', 'ship']) await untilKept(me, app, 'before the sign-out', (has) => has.includes('what they read'))
+  await untilKept(me, 'ship', 'before the sign-out', (has) => has.some((what) => what.includes('draft')))
   await me.settled()
   for (const app of ['peek', 'ship']) await me.leave(app)
   const page = t.at(await me.open('leaf', '/'))
   await click(page, /account menu|smoke test/i, { timeout: 30_000 })
   await click(page, 'Sign out', { timeout: 10_000 })
-  await seeText(page, 'Sign in', { timeout: 15_000 })
-  for (const app of ['peek', 'ship', 'leaf']) await untilKept(me, app, (has) => has.length === 0)
+  await seeText(page, 'Continue with passkey', { timeout: 15_000 })
+  for (const app of ['peek', 'ship', 'leaf']) await untilKept(me, app, 'after the sign-out', (has) => has.length === 0)
 }
 
 /** What an app keeps is written a moment after it is read, and Leaf ends its own clearing as its screen comes back. */
-async function untilKept(me, app, right, end = Date.now() + 20_000) {
+async function untilKept(me, app, when, right, end = Date.now() + 20_000) {
   const has = await me.kept(app)
   if (right(has)) return
-  if (Date.now() > end) throw new Error(`${app} keeps: ${has.join(', ') || 'nothing'}`)
+  if (Date.now() > end) throw new Error(`${when}, ${app} keeps: ${has.join(', ') || 'nothing'}`)
   await new Promise((resolve) => setTimeout(resolve, 1000))
-  return untilKept(me, app, right, end)
+  return untilKept(me, app, when, right, end)
 }
 
 /** Peek shows only the account's initials in its corner; its account menu names the person. */
