@@ -53,11 +53,14 @@ const SIGN_IN_SCREEN = 'Continue with passkey'
 
 async function comesBackByItself(t, me, key) {
   const issue = await runIssue(t)
-  const pages = { peek: await me.open('peek', '/'), ship: await me.open('ship', `/issue/${issue.d}`), leaf: await me.open('leaf', '/') }
+  // Peek and Leaf are open from the step before; opening them again would only spend the relay's quota.
+  const pages = { peek: me.tab('peek'), ship: await me.open('ship', `/issue/${issue.d}`), leaf: me.tab('leaf') }
   await me.settled()
   await me.signInEnds()
   await key.tell()
   for (const page of Object.values(pages)) await seeText(t.at(page), SIGN_IN_SCREEN, { timeout: 30_000 })
+  // All three load at once when they come back.
+  await me.calm()
   await me.signsInAgain(key)
   // Nobody touches the tabs from here on.
   await signedInAs(t.at(pages.peek), NAME)
