@@ -9,9 +9,11 @@
  * the key. This browser has its own profile (lib/passkey.mjs): the tap was made once, with a virtual passkey, and the
  * key stays open in it, so the run starts from the cookie only and the card is not shown again.
  *
- * Then they close Peek and Ship and sign out in Leaf (LEAFO-12): the tab passes through Peek's and Ship's own pages and
+ * Then they leave a comment unsent in Ship, close Peek and Ship and sign out in Leaf (LEAFO-12): the tab passes through Peek's and Ship's own pages and
  * comes back to Leaf's sign-in screen, and none of the three keeps what they read, or an unsent comment.
  */
+import { leaveUnsentInShip } from '../lib/comments.mjs'
+import { runIssue } from '../lib/runIssue.mjs'
 import { click, seeText } from '../lib/ui.mjs'
 
 const NAME = 'Smoke Test 2'
@@ -42,7 +44,9 @@ export default {
 
 async function signsOutEverywhere(t, me) {
   // Something is there to lose, or an empty app would pass for a cleared one.
+  await leaveUnsentInShip(t, me, await runIssue(t), 'Not sent yet')
   for (const app of ['peek', 'ship']) await untilKept(me, app, (has) => has.includes('what they read'))
+  await untilKept(me, 'ship', (has) => has.some((what) => what.includes('draft')))
   await me.settled()
   for (const app of ['peek', 'ship']) await me.leave(app)
   const page = t.at(await me.open('leaf', '/'))

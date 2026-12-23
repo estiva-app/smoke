@@ -46,7 +46,7 @@ brackets. A ticket in one app reads its own section and the flows it shares with
   from an invite) asks once, in the first app (PEEKS-24). A message or comment sent just as the key turns out locked goes out once after that tap, in Peek,
   Ship and Leaf (PEEKS-18); one with a file waits in the box instead. The smoke accounts have no passkey of their
   own: each test browser keeps a profile whose key was opened once with a virtual passkey (`lib/passkey.mjs`), so a run
-  does not show the card again. Then the person closes Peek and Ship and signs out in Leaf: the tab passes through the
+  does not show the card again. Then the person leaves a comment unsent in Ship, closes Peek and Ship and signs out in Leaf: the tab passes through the
   other apps' own pages, ends on Leaf's sign-in screen, and none of the three keeps anything they read or typed on that
   computer (LEAFO-12). (`Peek, then Ship, then Leaf: each opens signed in, in one new browser; signing out in Leaf
   empties all three`)
