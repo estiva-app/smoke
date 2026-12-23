@@ -48,7 +48,10 @@ brackets. A ticket in one app reads its own section and the flows it shares with
   own: each test browser keeps a profile whose key was opened once with a virtual passkey (`lib/passkey.mjs`), so a run
   does not show the card again. Then the person leaves a comment unsent in Ship, closes Peek and Ship and signs out in Leaf: the tab passes through the
   other apps' own pages, ends on Leaf's sign-in screen, and none of the three keeps anything they read or typed on that
-  computer (LEAFO-12). (`Peek, then Ship, then Leaf: each opens signed in, in one new browser; signing out in Leaf
+  computer (LEAFO-12). When the sign-in runs out with all three open, one passkey tap in one app brings the other two back to
+  the page they were on, with no click; somebody else's tap does not, and after a sign-out they wait for a click
+  (PEEKS-32; somebody else's tap is checked by hand). (`Peek, then Ship, then Leaf: each opens signed in, in one new
+  browser; they come back by themselves when the sign-in ran out and the person signs in again; signing out in Leaf
   empties all three`)
 
 ## Peek
