@@ -108,9 +108,9 @@ try {
     made(what, remove) {
       made.push({ what, remove })
     },
-    /** A new browser for account `n` that holds only Estiva ID's sign-in cookie, as a person arriving fresh. Close it. */
+    /** A new browser for account `n` that holds only Estiva ID's sign-in, as a person arriving fresh, and may sign out. Close it. */
     async fresh(n) {
-      const me = await account(browser, n, { serve: options.serve, peekSlot, profile: '-fresh' })
+      const me = await account(browser, n, { serve: options.serve, peekSlot, profile: '-fresh', signsOut: true })
       extra.push(me)
       return me
     },

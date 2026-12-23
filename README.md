@@ -65,7 +65,8 @@ browser (its PRF secret does not travel), and Estiva ID cannot delete a passkey,
 profile (`~/.cache/estiva-smoke/profile-smoke<n>`, and `-fresh` for flow 6's new browser) and the key is opened in it
 once: `lib/passkey.mjs` enrols a virtual passkey and signs in with it the first time a profile has no key, then finds
 the key there on every later run. A run clears the cookies and the apps' own storage of a profile first, so it still
-starts as a person arriving with a sign-in only. Three passkeys per account is the cost of the three profiles; a
+starts as a person arriving with a sign-in only. Flow 6 signs out, which wipes the key, so it runs on a copy of its
+profile, removed at the end, with a sign-in of its own. Three passkeys per account is the cost of the three profiles; a
 deleted profile makes one more.
 
 ## What it keeps, and what it removes
