@@ -86,11 +86,20 @@ export default {
         }, BODY, 10_000)
         t.state.blockComment = `A comment on the line, ${t.stamp}.`
         await page.keyboard.type(t.state.blockComment)
+        const sent = t.two.stats.published.length
         await page.keyboard.press('Enter')
-        await until(page, 'the comment beside the page', ({ words, body }) =>
-          document.body.innerText.includes(words) && !document.querySelector(body)?.innerText.includes(words),
-        { words: t.state.blockComment, body: BODY }, 30_000)
-        await t.two.settled()
+        // Sent, not only on screen: words still in the comment box are on screen too, and twice on 22 Dec this passed on
+        // them and the next step reloaded the page before Leaf had sent the comment (LFB-35).
+        const isComment = (e) => e.kind === 1111 && e.raw.includes(t.state.blockComment)
+        if (!(await t.two.sent(sent, isComment))) {
+          const after = t.two.stats.published.slice(sent)
+          throw new Error(`Leaf sent no comment in 30 s after Enter (it sent kinds: ${after.map((e) => e.kind).join(', ') || 'nothing'})`)
+        }
+        await until(page, 'the comment\'s card beside the page', (words) =>
+          [...document.querySelectorAll('[data-conversation-item]')].some((card) => card.innerText.includes(words)), t.state.blockComment, 30_000)
+        await until(page, 'the comment box to be empty once the comment is sent', ({ words, body }) =>
+          ![...document.querySelectorAll('[contenteditable]')].some((box) => !box.closest(body) && box.innerText.includes(words)),
+        { words: t.state.blockComment, body: BODY }, 10_000)
       },
     },
     {

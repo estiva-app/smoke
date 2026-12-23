@@ -117,7 +117,7 @@ brackets. A ticket in one app reads its own section and the flows it shares with
   open on the browser it asks nothing, in Safari too. (flow 6's step)
 - **9. A document's life.** A person presses New document on Home, names it and picks a team, and Leaf opens it. They
   type a line. They type another and close the page with the caret still in it: opened again, Leaf saves it, and
-  someone else sees it (LFB-31). They select the first line's words, press Comment and write a comment, which shows in the Comments column. They select
+  someone else sees it (LFB-31). They select the first line's words, press Comment and write a comment. Enter sends it: it shows in the Comments column and the box is empty (LFB-35). They select
   the words again, press Mark as → Decision, and open the signal beside the page: the words it was marked on, and
   no Accept. They delete it, and Undo brings it back (HIGH-4). Then someone else deletes it: in Peek, the page (kept
   in their Open work) lights for the person who marked it, its card says who deleted their Decision, and its line
