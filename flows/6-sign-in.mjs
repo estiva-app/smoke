@@ -50,6 +50,8 @@ async function signsOutEverywhere(t, me) {
   await me.settled()
   for (const app of ['peek', 'ship']) await me.leave(app)
   const page = t.at(await me.open('leaf', '/'))
+  // Leaf keeps Home as it was last seen (LEAFO-5): without one here, its going would prove nothing.
+  await untilKept(me, 'leaf', 'before the sign-out', (has) => has.includes('a page as last seen'))
   await click(page, /account menu|smoke test/i, { timeout: 30_000 })
   await click(page, 'Sign out', { timeout: 10_000 })
   await seeText(page, 'Continue with passkey', { timeout: 15_000 })
