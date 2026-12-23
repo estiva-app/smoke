@@ -1,5 +1,5 @@
 /**
- * 6. Sign in, and still be signed in when the next app opens.
+ * 6. Sign in, and still be signed in when the next app opens; sign out, and nothing is left on the computer.
  *
  * What a person sees today: Smoke Test 2 arrives in a new browser that is signed in to Estiva ID only. Peek opens
  * signed in, with no sign-in screen, and its account menu names them; then Ship and Leaf, in the same browser, open
@@ -8,17 +8,22 @@
  * device: a browser that never had one shows Estiva ID's Continue card on Peek's first open, and a tap on it opens
  * the key. This browser has its own profile (lib/passkey.mjs): the tap was made once, with a virtual passkey, and the
  * key stays open in it, so the run starts from the cookie only and the card is not shown again.
+ *
+ * Then they leave a comment unsent in Ship, close Peek and Ship and sign out in Leaf (LEAFO-12): the tab passes through Peek's and Ship's own pages and
+ * comes back to Leaf's sign-in screen, and none of the three keeps what they read, or an unsent comment.
  */
+import { leaveUnsentInShip } from '../lib/comments.mjs'
+import { runIssue } from '../lib/runIssue.mjs'
 import { click, seeText } from '../lib/ui.mjs'
 
 const NAME = 'Smoke Test 2'
 
 export default {
   id: '6',
-  title: 'Sign in, and still be signed in when the next app opens',
+  title: 'Sign in once, and sign out everywhere',
   steps: [
     {
-      name: 'Peek, then Ship, then Leaf: each opens signed in, in one new browser',
+      name: 'Peek, then Ship, then Leaf: each opens signed in, in one new browser; signing out in Leaf empties all three',
       async run(t) {
         const me = await t.fresh(2)
         try {
@@ -28,12 +33,36 @@ export default {
             if (app === 'peek') await signedInAs(page, NAME)
             else await seeText(page, NAME, { timeout: 60_000 })
           }
+          await signsOutEverywhere(t, me)
         } finally {
           await me.close()
         }
       },
     },
   ],
+}
+
+async function signsOutEverywhere(t, me) {
+  // Something is there to lose, or an empty app would pass for a cleared one.
+  await leaveUnsentInShip(t, me, await runIssue(t), 'Not sent yet')
+  for (const app of ['peek', 'ship']) await untilKept(me, app, 'before the sign-out', (has) => has.includes('what they read'))
+  await untilKept(me, 'ship', 'before the sign-out', (has) => has.some((what) => what.includes('draft')))
+  await me.settled()
+  for (const app of ['peek', 'ship']) await me.leave(app)
+  const page = t.at(await me.open('leaf', '/'))
+  await click(page, /account menu|smoke test/i, { timeout: 30_000 })
+  await click(page, 'Sign out', { timeout: 10_000 })
+  await seeText(page, 'Continue with passkey', { timeout: 15_000 })
+  for (const app of ['peek', 'ship', 'leaf']) await untilKept(me, app, 'after the sign-out', (has) => has.length === 0)
+}
+
+/** What an app keeps is written a moment after it is read, and Leaf ends its own clearing as its screen comes back. */
+async function untilKept(me, app, when, right, end = Date.now() + 20_000) {
+  const has = await me.kept(app)
+  if (right(has)) return
+  if (Date.now() > end) throw new Error(`${when}, ${app} keeps: ${has.join(', ') || 'nothing'}`)
+  await new Promise((resolve) => setTimeout(resolve, 1000))
+  return untilKept(me, app, when, right, end)
 }
 
 /** Peek shows only the account's initials in its corner; its account menu names the person. */

@@ -25,7 +25,7 @@ are not core, and are checked by that ticket's own Done when.
 | 3 | A topic shows its issue and its document in each app | Peek, Ship, Leaf | [`flows/3-topic.mjs`](flows/3-topic.mjs) |
 | 4 | A second person's comment arrives without reloading | Ship, Peek, Leaf | [`flows/4-comment-arrives.mjs`](flows/4-comment-arrives.mjs) |
 | 5 | A mention in a Ship comment reaches the person in Peek | Ship, Peek | [`flows/5-mention-reaches-peek.mjs`](flows/5-mention-reaches-peek.mjs) |
-| 6 | Sign in once, and every app opens signed in | Estiva ID, Peek, Ship, Leaf | [`flows/6-sign-in.mjs`](flows/6-sign-in.mjs) |
+| 6 | Sign in once, and every app opens signed in; sign out, and every app is emptied | Estiva ID, Peek, Ship, Leaf | [`flows/6-sign-in.mjs`](flows/6-sign-in.mjs) |
 | 7 | A message in a room shows as unread to the other person | Peek | [`flows/7-peek-message-unread.mjs`](flows/7-peek-message-unread.mjs) |
 | 8 | An issue made, its status changed and a comment added | Ship | [`flows/8-ship-issue.mjs`](flows/8-ship-issue.mjs) |
 | 9 | A document made, written in and commented on; a passage marked, found by search saying its word, and deleted; someone else's delete lights the page's row for whoever marked it, and Restore brings it back | Leaf, Peek | [`flows/9-leaf-document.mjs`](flows/9-leaf-document.mjs) |
@@ -36,7 +36,7 @@ brackets. A ticket in one app reads its own section and the flows it shares with
 
 ## Estiva ID
 
-- **6. Sign in once.** In a new browser, a person signs in to Estiva ID, then opens Peek, Ship and Leaf. Each opens
+- **6. Sign in once, sign out everywhere.** In a new browser, a person signs in to Estiva ID, then opens Peek, Ship and Leaf. Each opens
   signed in, with no sign-in screen, and shows their name. Peek, Ship and Leaf sign and decrypt on the person's device
   (PEEKS-7), so a browser that was signed in before it held a key shows one Continue card on the first app opened
   (Estiva ID's unlock page, "Continue with passkey"; one tap opens the key on that browser and the card returns to
@@ -46,7 +46,10 @@ brackets. A ticket in one app reads its own section and the flows it shares with
   from an invite) asks once, in the first app (PEEKS-24). A message or comment sent just as the key turns out locked goes out once after that tap, in Peek,
   Ship and Leaf (PEEKS-18); one with a file waits in the box instead. The smoke accounts have no passkey of their
   own: each test browser keeps a profile whose key was opened once with a virtual passkey (`lib/passkey.mjs`), so a run
-  does not show the card again. (`Peek, then Ship, then Leaf: each opens signed in, in one new browser`)
+  does not show the card again. Then the person leaves a comment unsent in Ship, closes Peek and Ship and signs out in Leaf: the tab passes through the
+  other apps' own pages, ends on Leaf's sign-in screen, and none of the three keeps anything they read or typed on that
+  computer (LEAFO-12). (`Peek, then Ship, then Leaf: each opens signed in, in one new browser; signing out in Leaf
+  empties all three`)
 
 ## Peek
 
