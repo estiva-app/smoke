@@ -107,6 +107,8 @@ To show that a step really catches its app breaking, build that app with the bre
   the issue shows In Progress and the comment" (flow 8).
 - **Leaf** at `6413522` with `plants/leaf-comment-place.patch`: a comment forgets the words it is on. It fails at
   "opened again, the line and its comment are there", its card saying "On the whole document" (flow 9).
+- **Leaf** at `12572fb` with `plants/leaf-comment-not-sent.patch`: a comment is never sent, and nothing says so. It
+  fails at "Smoke Test 2 comments on the line" (flow 9). Checked on 23 Dec.
 
 Build a plant with `before.mjs`, which applies the patch and builds with production's settings (with `vite build`
 alone, since a plant can leave an import unused), then serve it:
