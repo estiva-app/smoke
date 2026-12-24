@@ -11,6 +11,10 @@
  *
  * Then they leave a comment unsent in Ship, close Peek and Ship and sign out in Leaf (LEAFO-12): the tab passes through Peek's and Ship's own pages and
  * comes back to Leaf's sign-in screen, and none of the three keeps what they read, or an unsent comment.
+ *
+ * Before that the sign-in runs out with all three open (PEEKS-32): each shows its sign-in screen, and once they sign in
+ * again in this browser, all three are back by themselves, Ship on the issue it was on. After the sign-out it is the
+ * other way round: they sign in again, and Leaf waits for a click.
  */
 import { leaveUnsentInShip } from '../lib/comments.mjs'
 import { runIssue } from '../lib/runIssue.mjs'
@@ -23,7 +27,7 @@ export default {
   title: 'Sign in once, and sign out everywhere',
   steps: [
     {
-      name: 'Peek, then Ship, then Leaf: each opens signed in, in one new browser; signing out in Leaf empties all three',
+      name: 'Peek, then Ship, then Leaf: each opens signed in, in one new browser; they come back by themselves when the sign-in ran out and the person signs in again; signing out in Leaf empties all three',
       async run(t) {
         const me = await t.fresh(2)
         try {
@@ -33,13 +37,44 @@ export default {
             if (app === 'peek') await signedInAs(page, NAME)
             else await seeText(page, NAME, { timeout: 60_000 })
           }
+          const key = await me.holdKey()
+          await comesBackByItself(t, me, key)
           await signsOutEverywhere(t, me)
+          await waitsAfterTheSignOut(t, me, key)
         } finally {
           await me.close()
         }
       },
     },
   ],
+}
+
+const SIGN_IN_SCREEN = 'Continue with passkey'
+
+async function comesBackByItself(t, me, key) {
+  const issue = await runIssue(t)
+  // Peek and Leaf are open from the step before; opening them again would only spend the relay's quota.
+  const pages = { peek: me.tab('peek'), ship: await me.open('ship', `/issue/${issue.d}`), leaf: me.tab('leaf') }
+  await me.settled()
+  await me.signInEnds()
+  await key.tell()
+  for (const page of Object.values(pages)) await seeText(t.at(page), SIGN_IN_SCREEN, { timeout: 30_000 })
+  // All three load at once when they come back.
+  await me.calm()
+  await me.signsInAgain(key)
+  // Nobody touches the tabs from here on.
+  await signedInAs(t.at(pages.peek), NAME)
+  for (const app of ['ship', 'leaf']) await seeText(t.at(pages[app]), NAME, { timeout: 60_000 })
+  const at = new URL(pages.ship.url()).pathname
+  if (at !== `/issue/${issue.d}`) throw new Error(`Ship came back at ${at}, not on the issue it was on`)
+}
+
+async function waitsAfterTheSignOut(t, me, key) {
+  const page = t.at(me.tab('leaf'))
+  await me.signsInAgain(key)
+  // Ten times what coming back takes to begin; the screen must still be there, and nothing else drawn.
+  await page.waitForTimeout(10_000)
+  await seeText(page, SIGN_IN_SCREEN, { timeout: 1000 })
 }
 
 async function signsOutEverywhere(t, me) {
@@ -54,7 +89,7 @@ async function signsOutEverywhere(t, me) {
   await untilKept(me, 'leaf', 'before the sign-out', (has) => has.includes('a page as last seen'))
   await click(page, /account menu|smoke test/i, { timeout: 30_000 })
   await click(page, 'Sign out', { timeout: 10_000 })
-  await seeText(page, 'Continue with passkey', { timeout: 15_000 })
+  await seeText(page, SIGN_IN_SCREEN, { timeout: 15_000 })
   for (const app of ['peek', 'ship', 'leaf']) await untilKept(me, app, 'after the sign-out', (has) => has.length === 0)
 }
 
