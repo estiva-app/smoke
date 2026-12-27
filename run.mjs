@@ -14,7 +14,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { account, launch, peekSlotVersion } from './lib/browser.mjs'
-import { awaitServed, issueOpen, reportsOf, summary, versions } from './lib/report.mjs'
+import { awaitServed, issueOpen, otherVersions, ranVersions, reportsOf, summary, versions } from './lib/report.mjs'
 
 const args = process.argv.slice(2)
 const options = { flow: null, serve: {}, expect: {}, json: null }
@@ -64,6 +64,8 @@ if (expected.some((e) => !e.ok)) {
 
 /** The walk's own time, without the wait for the deploy. */
 const walkFrom = Date.now()
+const versionsSeen = {}
+let seeing
 const result = {
   startedAt: started.toISOString(),
   expected,
@@ -85,6 +87,10 @@ const extra = []
 // Every account, as soon as it exists: a run that breaks part-way still lists the error reports it caught (cc003e40).
 const accounts = []
 try {
+  // Every version the server has during the run: more than one release can land in it.
+  const seeVersions = (now) => { for (const [app, commit] of Object.entries(now)) if (!(versionsSeen[app] ??= []).includes(commit)) versionsSeen[app].push(commit) }
+  seeVersions(result.versions)
+  seeing = setInterval(() => void versions().then(seeVersions), 60_000)
   const peekSlot = await peekSlotVersion(result.versions.peek)
   const one = await account(browser, 1, { serve: options.serve, peekSlot })
   const two = await account(browser, 2, { serve: options.serve, peekSlot })
@@ -179,10 +185,14 @@ try {
 }
 
 result.seconds = Math.round((Date.now() - walkFrom) / 1000)
+clearInterval(seeing)
 result.versionsAfter = await versions()
+for (const [app, commit] of Object.entries(result.versionsAfter)) (versionsSeen[app] ??= []).push(commit)
 result.versionsChanged = JSON.stringify(result.versionsAfter) !== JSON.stringify(result.versions)
+result.ran = ranVersions([...accounts, ...extra].map((me) => me.stats.ran))
+result.ranOther = otherVersions({ ...result, versionsSeen })
 const steps = result.flows.flatMap((flow) => flow.steps)
-result.ok = !result.error && steps.every((step) => step.status !== 'failed') && result.busy.length === 0 && result.leftovers.length === 0
+result.ok = !result.error && result.ranOther.length === 0 && steps.every((step) => step.status !== 'failed') && result.busy.length === 0 && result.leftovers.length === 0
 const text = summary(result)
 writeFileSync(join(outDir, 'result.json'), `${JSON.stringify(result, null, 2)}\n`)
 writeFileSync(join(outDir, 'result.txt'), `${text}\n`)
