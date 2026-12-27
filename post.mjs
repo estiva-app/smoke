@@ -67,11 +67,14 @@ const failed = steps.filter((step) => step.status === 'failed')
 const known = steps.filter((step) => step.status === 'known')
 const notServed = (result.expected ?? []).filter((e) => !e.ok)
 
+// Runs from before 27 December 2026 do not have it.
+const otherRan = result.ranOther ?? []
+
 const verdict = result.error
   ? `did not finish: ${result.error}`
   : result.ok
     ? `passed${known.length ? `, ${known.length} known` : ''}`
-    : `**failed**: ${failed.length} step${failed.length === 1 ? '' : 's'}${result.busy.length ? `, ${result.busy.length} busy answers` : ''}${result.leftovers.length ? ', something left behind' : ''}`
+    : `**failed**: ${failed.length} step${failed.length === 1 ? '' : 's'}${result.busy.length ? `, ${result.busy.length} busy answers` : ''}${result.leftovers.length ? ', something left behind' : ''}${otherRan.length ? ', pages ran another version' : ''}`
 const lines = [`### Smoke test on production — ${verdict}`, '']
 const short = (commit) => String(commit).slice(0, 7)
 lines.push(`Versions tested: ${Object.entries(result.versions).map(([app, commit]) => `${app} \`${short(commit)}\``).join(' · ')}${result.served.length ? ` — served to the test only: ${result.served.join(', ')}` : ''}`)
@@ -81,6 +84,8 @@ lines.push('')
 if (note) lines.push(note, '')
 
 if (notServed.length) lines.push('Nothing was tested: the deploy under test was not served.', '')
+for (const { app, version, pages } of otherRan) lines.push(`- ❌ ${pages} ${app} page${pages === 1 ? '' : 's'} ran \`${short(version)}\`, which the server did not have during the run`)
+if (otherRan.length) lines.push('')
 if (failed.length) {
   lines.push('**Failed**', '')
   for (const step of failed) {
